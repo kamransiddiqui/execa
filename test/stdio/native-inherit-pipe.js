@@ -1,7 +1,7 @@
 import {readFile, rm} from 'node:fs/promises';
 import test from 'ava';
 import tempfile from 'tempfile';
-import {execa} from '../../index.js';
+import {execa, execaSync} from '../../index.js';
 import {getStdio, fullStdio} from '../helpers/stdio.js';
 import {setFixtureDirectory} from '../helpers/fixtures-directory.js';
 import {foobarString} from '../helpers/input.js';
@@ -95,3 +95,23 @@ test('stderr can use ["inherit", "pipe"] in a TTY', testTtyOutput, 2, false);
 test('stdout can use ["inherit", "pipe"] in a TTY, sync', testTtyOutput, 1, true);
 test('stderr can use ["inherit", "pipe"] in a TTY, sync', testTtyOutput, 2, true);
 test('stdio[*] output can use ["inherit", "pipe"] in a TTY, sync', testTtyOutput, 3, true);
+
+const testInputInherit = async (t, stdioOption, isSync) => {
+	const execaMethod = isSync ? execaSync : execa;
+	const {stdout} = await execaMethod('stdin.js', {input: foobarString, ...stdioOption});
+	t.is(stdout, foobarString);
+};
+
+test('stdin can be "inherit" with input', testInputInherit, {stdin: 'inherit'}, false);
+test('stdio can be ["inherit", "pipe", "pipe"] with input', testInputInherit, {stdio: ['inherit', 'pipe', 'pipe']}, false);
+test.serial('stdin can be "inherit" with input, sync', testInputInherit, {stdin: 'inherit'}, true);
+test.serial('stdio can be ["inherit", "pipe", "pipe"] with input, sync', testInputInherit, {stdio: ['inherit', 'pipe', 'pipe']}, true);
+
+const testInputInheritStdio = async (t, isSync) => {
+	const execaMethod = isSync ? execaSync : execa;
+	const {stdout} = await execaMethod('stdin.js', {input: foobarString, stdio: 'inherit'});
+	t.is(stdout, undefined);
+};
+
+test('stdio can be "inherit" with input', testInputInheritStdio, false);
+test.serial('stdio can be "inherit" with input, sync', testInputInheritStdio, true);
