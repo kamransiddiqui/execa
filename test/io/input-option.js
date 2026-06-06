@@ -32,6 +32,26 @@ test('input option can be a Buffer - sync', testInput, foobarBuffer, runExecaSyn
 test('input option can be used with $', testInput, 'foobar', runScript);
 test('input option can be used with $.sync', testInput, 'foobar', runScriptSync);
 
+const testInputInherit = async (t, execaMethod, options) => {
+	const {stdout} = await execaMethod('stdin.js', {input: 'foobar', ...options});
+	t.is(stdout, 'foobar');
+};
+
+test('input option works with stdin: inherit', testInputInherit, runExeca, {stdin: 'inherit'});
+test('input option works with stdio: [inherit, pipe, pipe]', testInputInherit, runExeca, {stdio: ['inherit', 'pipe', 'pipe']});
+test('input option works with stdin: [inherit]', testInputInherit, runExeca, {stdin: ['inherit']});
+test('input option works with stdin: inherit - sync', testInputInherit, runExecaSync, {stdin: 'inherit'});
+test('input option works with stdio: [inherit, pipe, pipe] - sync', testInputInherit, runExecaSync, {stdio: ['inherit', 'pipe', 'pipe']});
+test('input option works with stdin: [inherit] - sync', testInputInherit, runExecaSync, {stdin: ['inherit']});
+
+const testInputInheritSuccess = async (t, execaMethod, options) => {
+	const {exitCode} = await execaMethod('stdin.js', {input: 'foobar', ...options});
+	t.is(exitCode, 0);
+};
+
+test('input option works with stdio: inherit', testInputInheritSuccess, runExeca, {stdio: 'inherit'});
+test('input option works with stdio: inherit - sync', testInputInheritSuccess, runExecaSync, {stdio: 'inherit'});
+
 const testInvalidInput = async (t, input, execaMethod) => {
 	t.throws(() => {
 		execaMethod('empty.js', {input});
